@@ -1,220 +1,314 @@
+# Microsoft Forms · Auto Filler 2.0
 
-# Microsoft Forms Auto Filler
+```text
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃                 MICROSOFT FORMS AUTO FILLER v2.0                   ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 
-Automate Microsoft Forms submissions effortlessly using Selenium.  
-This tool fills forms automatically, handles multiple question types, and runs fully headless for fast and efficient automation.
+ █████╗ ██████╗  █████╗ ███╗   ███╗      ███████╗███████╗
+██╔══██╗██╔══██╗██╔══██╗████╗ ████║      ╚══███╔╝██╔════╝
+███████║██║  ██║███████║██╔████╔██║        ███╔╝ ███████╗
+██╔══██║██║  ██║██╔══██║██║╚██╔╝██║       ███╔╝  ╚════██║
+██║  ██║██████╔╝██║  ██║██║ ╚═╝ ██║      ███████╗███████║
+╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝      ╚══════╝╚══════╝
 
----
+                Forms Automation Suite
+                   by Adam-ZS
+```
 
-## Overview
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Selenium](https://img.shields.io/badge/selenium-4.20%2B-43B02A?logo=selenium&logoColor=white)
+![Platforms](https://img.shields.io/badge/platform-Linux%20%7C%20Windows-4B5563)
+![License](https://img.shields.io/badge/license-MIT-2F6F4E)
 
-This project is a Python-based automation bot built with Selenium.  
-It detects Microsoft Forms questions dynamically and answers them automatically using randomized logic.
+A small, readable toolkit for filling Microsoft Forms **you own or have permission to test**. It handles the question types Microsoft Forms actually renders, walks multi-page surveys, and leaves the written answers to you: export a prompt, get a reply from any assistant, paste it back, and let the filler do the clicking.
 
-It supports:
-- Radio buttons
-- Checkboxes
-- Text inputs
-- Multi-page forms (Next button handling)
-- Auto submission
-- Headless browser execution
-
----
-
-## Features
-
-- **Smart Question Detection**  
-  Automatically detects Microsoft Forms question containers.
-
-- **Radio Button Automation**  
-  Randomly selects available options.
-
-- **Checkbox Automation**  
-  Selects multiple valid options while avoiding excluded values.
-
-- **Text Input Filling**  
-  Automatically fills text fields and text areas with random responses.
-
-- **Multi-page Navigation**  
-  Automatically clicks "Next" when available.
-
-- **Auto Submit Handling**  
-  Detects and clicks "Submit" when reached.
-
-- **Headless Mode Support**  
-  Runs without opening a visible browser window.
-
-- **Stability Handling**  
-  Handles stale elements and skips broken fields safely.
-
-- **Multiple Submissions Support**  
-  Runs automation multiple times based on user input.
+No cloud service. No account. No hidden requests. One Python package, a browser, and a YAML file you can read.
 
 ---
 
-## Requirements
+## Why 2.0
 
-Before running the bot, ensure:
-
-- You have a working Microsoft Form URL
-- The form structure is compatible with Microsoft Forms layout
-- Firefox is installed
-- Internet connection is active
-
----
-
-## Installation
-
-### 1. Install Python
-
-Download Python:
-https://www.python.org/downloads/
-
-Enable:
-- Add Python to PATH
-
-Verify:
-```bash
-python --version
-````
+| | 1.x | 2.0 |
+|---|---|---|
+| Question types | radios, checkboxes, short text | short, paragraph, choice, checkboxes, dropdown, rating, date, time, ranking, choice grid, checkbox grid, file (detected) |
+| Pages | one page, fragile | walks every page, stops before submit |
+| Written answers | random from a list | prompt → assistant → YAML → exact answers |
+| Answer state | none | `answers.yaml` you can edit |
+| Config | constants in the script | `config.yaml` with defaults |
+| Runs | one | `-n 20`, retries, per-run reports |
+| Drivers | `webdriver_manager` | Selenium Manager, or explicit `--binary` / `--driver` |
+| Browsers | Firefox only | Chrome, Chromium, Firefox, Edge |
+| Evidence | none | optional screenshots per run |
 
 ---
 
-### 2. Install Dependencies
+## Screenshots
 
-Install required packages:
+**Prepare** — read the form, write the answer skeleton and the written-answer prompt.
+
+![prepare](docs/terminal-prepare.png)
+
+**Fill** — answer, submit, report.
+
+![fill](docs/terminal-fill.png)
+
+> Screenshots use sample data and a local mock form.
+
+---
+
+## Install
 
 ```bash
-pip install selenium webdriver-manager
+git clone https://github.com/Adam-ZS/Microsoft-Forms-Fill-Bot.git
+cd Microsoft-Forms-Fill-Bot
+
+python -m venv .venv
+# Linux / macOS
+source .venv/bin/activate
+# Windows
+.venv\Scripts\activate
+
+pip install -r requirements.txt
 ```
 
----
-
-### 3. Install Firefox
-
-Download Firefox:
-[https://www.mozilla.org/firefox/](https://www.mozilla.org/firefox/)
+Requirements: Python 3.10+, Selenium 4.20+, PyYAML. A Chrome/Chromium or Firefox install. Selenium Manager fetches the matching driver automatically when you are online.
 
 ---
 
-## How It Works
+## Three steps
 
-The bot uses:
-
-* `webdriver_manager` → Automatically installs GeckoDriver
-* `Firefox WebDriver` → Controls browser
-* `Selenium selectors` → Detects form elements
-* `Random generator` → Fills responses dynamically
-
----
-
-## Configuration
-
-### Excluded Options
-
-These values will NOT be selected in checkboxes:
-
-```python
-GLOBAL_EXCLUSIONS = [
-    "other",
-    "medical",
-    "__other_option__",
-    "اخرى",
-    "أخرى"
-]
-```
-
----
-
-### Text Responses Pool
-
-Used for text fields:
-
-```python
-TEXT_RESPONSES = [
-    "Good", "Excellent", "Yes", "No", "N/A",
-    "Perfect", "Okay", "Agree", "Strongly agree",
-    "Everything is fine", "Very good", "Satisfied",
-    "Nice", "Thank you"
-]
-```
-
----
-
-## Run the Bot
-
-Run the script:
+### 1. Prepare
 
 ```bash
-python Form.py
+python Form.py prepare "https://forms.office.com/r/8Xk2mQpL7v"
 ```
+
+This opens the form, reads every question, and writes:
+
+- `answers.yaml` — one entry per question. Choice answers are prefilled; written answers and identity fields are left blank for you.
+- `prompts.md` — a copy-paste block for an assistant, asking for YAML with one key per written question.
+
+### 2. Think
+
+Paste `prompts.md` into your assistant of choice. Save the reply as `theory-answers.yaml`. The expected shape is deliberately boring:
+
+```yaml
+q05: |
+  The session moved at a good pace and the examples were useful.
+```
+
+### 3. Fill
+
+```bash
+python Form.py fill "https://forms.office.com/r/8Xk2mQpL7v" \
+  -a answers.yaml --theory theory-answers.yaml
+```
+
+The filler opens a fresh browser, answers each question, submits, and writes a JSON report under `runs/`. Add `-n 5` for five runs, `--dry-run` to stop before submit, `--headed` to watch, `--shots` to save a screenshot per run.
 
 ---
 
-## Usage
+## Commands
 
-When running:
+| Command | What it does |
+|---|---|
+| `prepare <url>` | Read the form; write `answers.yaml` and `prompts.md`. |
+| `fill <url>` | Fill and submit using an answer file. |
+| `inspect <url>` | Print the question list and exit. |
 
-1. Enter Microsoft Form URL
-2. Enter number of submissions
-3. Bot starts automatically
-
-Example:
-
-```
-Enter Microsoft Form URL: https://forms.office.com/...
-Number of submissions: 10
-```
-
----
-
-## Output Example
-
-```
-Submission 1/10
-Success
-
-Submission 2/10
-Submitted
-
-Successful: 9/10
-Time: 32.14 seconds
-Average: 3.21 sec
-```
+| Flag | Default | Meaning |
+|---|---|---|
+| `-a, --answers` | `answers.yaml` | Answer file. |
+| `--theory` | — | YAML with written answers. |
+| `-n, --count` | `1` | Number of runs. |
+| `--random` | off | Ignore the answer file and pick randomly. |
+| `--dry-run` | off | Fill, do not submit. |
+| `--shots` | off | Screenshot each run. |
+| `--headed` | off | Show the browser. |
+| `--browser` | `auto` | `chrome`, `chromium`, `firefox`, `edge`. |
+| `--binary` | auto | Browser executable. |
+| `--driver` | auto | Driver executable. |
+| `--config` | `config.yaml` if present | Config file. |
+| `--delay` | `0.6` | Base pause between actions, seconds. |
+| `--seed` | random | Reproducible random answers. |
+| `--timeout` | `20` | Element wait, seconds. |
+| `--out` | `runs` | Report directory. |
+| `--provider` | auto | Force `microsoft` for local mock pages. |
 
 ---
 
-## Notes
+## Question types
 
-* Works only with Microsoft Forms structure
-* Some forms may block automation or require adjustments
-* Headless mode is enabled by default
-* Use responsibly for testing purposes only
+| Type | Filled as |
+|---|---|
+| Short answer | text from `answers.yaml`, or the written-answer YAML |
+| Long answer | text from the written-answer YAML |
+| Choice | one option |
+| Checkboxes | one to three options |
+| Dropdown | one option |
+| Rating | a value in the rating range |
+| Date | today, or a date within the next month |
+| Time | a time between 09:00 and 17:00 |
+| Ranking | detected; fill manually |
+| Choice grid | one option per row |
+| Checkbox grid | one to three options per row |
+| File upload | detected; fill manually |
+
+Identity questions (name, email, phone, address, age) are deliberately left blank in `answers.yaml` with `source: manual`. Put your real details there before a live run.
+
+---
+
+## Answer file
+
+```yaml
+form_url: https://forms.office.com/r/8Xk2mQpL7v
+form_title: Team check-in · Q4
+questions:
+  - id: q01
+    text: Full name
+    type: short
+    required: true
+    answer: Your Name
+    source: manual
+  - id: q02
+    text: Pick one
+    type: radio
+    required: true
+    options: [Alpha, Beta, Gamma]
+    answer: Beta
+    source: generated
+```
+
+`source` is informational: `generated`, `manual`, or `theory`. Edit anything. The filler resolves by `id` first, then by normalised question text, so a renamed question still matches when the wording is close.
+
+---
+
+## Config
+
+Copy the example and edit what you need:
+
+```bash
+cp config.example.yaml config.yaml
+python Form.py fill "<url>" --config config.yaml
+```
+
+Every key has a default in `surveyfill/config.py`. The useful ones:
+
+| Key | Default | Meaning |
+|---|---|---|
+| `browser` | `auto` | Browser family. |
+| `headless` | `true` | Hide the window. |
+| `delay` | `0.6` | Base pause between actions. |
+| `jitter` | `0.25` | Random extra pause. |
+| `timeout` | `20` | Element wait. |
+| `max_pages` | `30` | Safety limit for long forms. |
+| `retries` | `1` | Retry a failed run once. |
+| `text_pool` | built in | Short-answer fallbacks. |
+| `paragraph_pool` | built in | Long-answer fallbacks. |
+| `avoid` | built in | Option labels to avoid (for example `Other`). |
+| `screenshot_on_error` | `true` | Save a shot when a run fails. |
+
+---
+
+## Offline drivers
+
+Selenium Manager needs network access the first time. If you are offline, point the tool at local binaries:
+
+```bash
+# Linux
+python Form.py fill "<url>" \
+  --browser chrome \
+  --binary /usr/bin/chromium \
+  --driver /usr/bin/chromedriver
+```
+
+```powershell
+# Windows
+python Form.py fill "<url>" `
+  --browser chrome `
+  --binary "C:\Program Files\Google\Chrome\Application\chrome.exe" `
+  --driver "C:\tools\chromedriver.exe"
+```
+
+Firefox works the same way with `--browser firefox --binary … --driver …`.
+
+---
+
+## Testing
+
+The repo ships two local mock forms and a smoke test. No external form is touched.
+
+```bash
+python tests/smoke.py
+SURVEYFILL_BROWSER=firefox python tests/smoke.py
+```
+
+The test serves `tests/` on `127.0.0.1:8766`, reads each mock form, checks all ten question types, and submits once per provider.
+
+---
+
+## Project layout
+
+```text
+Form.py                 entry point + banner
+surveyfill/
+  browser.py            driver and binary detection
+  cli.py                prepare / fill / inspect
+  config.py             defaults and YAML merge
+  answers.py            answer book, random answers
+  prompts.py            prompt export and reply parsing
+  runner.py             page walking, runs, reports
+  providers/
+    google.py           Google Forms adapter
+    microsoft.py        Microsoft Forms adapter
+tests/
+  mock_google.html      ten question types, two pages
+  mock_ms.html          ten question types, two pages
+  smoke.py              local end-to-end check
+```
+
+The same engine powers the companion Google Forms repo. Provider adapters are intentionally separate; shared logic lives in `surveyfill/`.
 
 ---
 
 ## Troubleshooting
 
-If errors occur:
+**`Unsupported form URL`** — use the full `https://forms.office.com/r/…` or `https://forms.microsoft.com/…` URL. For a local mock page, add `--provider microsoft`.
 
-* Ensure Firefox is installed
-* Update Selenium:
+**`NoSuchDriverException`** — Selenium Manager could not download a driver. Pass `--binary` and `--driver`, or install the driver next to the browser.
 
-  ```bash
-  pip install --upgrade selenium
-  ```
-* Check form layout compatibility
-* Disable extra form restrictions if needed
+**A required question was skipped** — open `answers.yaml`, find the question, set `answer` and `source: manual`. Identity fields are blank on purpose.
+
+**The page moved before the click** — raise `--delay` to `1.0`, or run `--headed` to watch the sequence.
+
+**The form has a file upload or ranking** — those are detected but not automated. Fill them by hand with `--dry-run`, or edit the form.
 
 ---
 
-## Author
+## Responsible use
 
-Adam-ZS
+This project is for **educational purposes and testing forms you own or have explicit permission to use**. It is not affiliated with Microsoft. Respect the form owner's terms, the platform's terms, and local law. Do not use it to flood a form, impersonate people, or misrepresent responses. The authors provide no warranty and accept no liability for misuse.
+
+If you are learning automation, start with the local mock forms in `tests/`. They are there so you never need to point a script at a stranger's form.
+
+---
+
+## Community
+
+- [Contributing](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
+- [Accessibility](ACCESSIBILITY.md)
+- [Issues](https://github.com/Adam-ZS/Microsoft-Forms-Fill-Bot/issues)
 
 ---
 
 ## License
 
-For educational and testing purposes only
+MIT © 2026 Adam-ZS. See [LICENSE](LICENSE).
 
+```text
+                Forms Automation Suite
+                   by Adam-ZS
+```
